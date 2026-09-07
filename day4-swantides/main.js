@@ -78,8 +78,15 @@ function computeNeapDays(tides) {
     });
 
     const dates = Object.keys(byDate).sort();
-    const dailyRanges = dates.map(d => {
-        const hs = byDate[d];
+    const dailyRanges = dates.map((d, i) => {
+        // The ~24h50m tidal cycle occasionally drifts across midnight, leaving a
+        // calendar day with only one recorded tide. Treating that as a 0 range
+        // falsely reads as a neap minimum, so borrow neighbouring days' heights
+        // to estimate the range instead.
+        let hs = byDate[d];
+        if (hs.length < 2) {
+            hs = hs.concat(byDate[dates[i - 1]] || [], byDate[dates[i + 1]] || []);
+        }
         return hs.length > 0 ? (Math.max(...hs) - Math.min(...hs)) : 0;
     });
 
