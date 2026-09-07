@@ -94,13 +94,22 @@ function computeNeapDays(tides) {
     for (let i = 0; i < dates.length; i++) {
         const wStart = Math.max(0, i - 6);
         const wEnd = Math.min(dates.length, i + 7);
-        const minRange = Math.min(...dailyRanges.slice(wStart, wEnd));
+        const window = dailyRanges.slice(wStart, wEnd);
+        const minRange = Math.min(...window);
+        const maxRange = Math.max(...window);
+        // Neighbouring days only join the highlighted neap window if they're
+        // still close to the trough. Macrotidal ports can swing from the
+        // window's minimum to near its maximum in a single day, and without
+        // this check that neighbour would get labelled "neap" despite having
+        // one of the widest ranges of the fortnight.
+        const neighbourThreshold = minRange + 0.25 * (maxRange - minRange);
 
         // Peak neap day (local minimum of water movement)
         if (dailyRanges[i] === minRange) {
-            for (let offset = -1; offset <= 1; offset++) {
+            neaps.add(dates[i]);
+            for (const offset of [-1, 1]) {
                 const idx = i + offset;
-                if (idx >= 0 && idx < dates.length) {
+                if (idx >= 0 && idx < dates.length && dailyRanges[idx] <= neighbourThreshold) {
                     neaps.add(dates[idx]);
                 }
             }
