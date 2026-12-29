@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fremantle Tides 2026</title>
+    <title>Western Australia Tides 2027</title>
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192x192.png">
     <link rel="apple-touch-icon" href="../favicon-192x192.png">
-    <meta name="description" content="Interactive tide predictions for Fremantle and Western Australia - 2026">
+    <meta name="description" content="Interactive tide predictions for Fremantle and Western Australia - 2026 & 2027">
     <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -23,7 +23,7 @@
             <div class="subtitle">LAT 32°03' S &nbsp;&nbsp; LONG 115°44' E</div>
             <div class="subtitle">Times and Heights of High and Low Waters</div>
         </div>
-        <div class="header-year">2026</div>
+        <div class="header-year" id="header-year">2027</div>
     </header>
 
     <!-- Source Note -->
@@ -34,6 +34,14 @@
 
     <!-- Controls -->
     <div class="controls">
+        <div class="control-group">
+            <label for="year">Year</label>
+            <select id="year">
+                <option value="2027" selected>2027</option>
+                <option value="2026">2026</option>
+            </select>
+        </div>
+
         <div class="control-group">
             <label for="location">Location</label>
             <select id="location">
@@ -57,8 +65,9 @@
                 <option value="esperance">Esperance</option>
                 <option value="exmouth">Exmouth</option>
                 <option value="fremantle" selected>Fremantle</option>
+                <option value="geraldton_fbh">Geraldton Fishing Boat Harbour</option>
                 <option value="geraldton">Geraldton</option>
-                <option value="harvey">Harvey</option>
+                <option value="harvey">Harvey Estuary</option>
                 <option value="hillarys">Hillarys</option>
                 <option value="jurien_bay">Jurien Bay</option>
                 <option value="mandurah">Mandurah (Ocean Marina)</option>

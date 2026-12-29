@@ -1,8 +1,14 @@
 /**
- * Western Australia Tides 2026 - Interactive Tide Calendar
+ * Western Australia Tides (2026 & 2027) - Interactive Tide Calendar
  * Sourced from Bureau of Meteorology & Department of Transport WA
  */
 
+const YEAR_MANIFESTS = {
+    '2027': '2027/locations.json',
+    '2026': 'locations.json'
+};
+
+let LOCATIONS_BY_YEAR = {};
 let LOCATIONS = null;
 
 const MONTH_NAMES = [
@@ -13,6 +19,7 @@ const MONTH_NAMES = [
 const DAY_ABBRS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
 let tideData = null;
+let currentYear = '2027';
 let currentLocation = 'fremantle';
 let neapDaysSet = new Set();
 let filters = {
@@ -27,6 +34,7 @@ let filters = {
 
 // DOM Elements
 const calendarGrid = document.getElementById('calendar-grid');
+const yearSelect = document.getElementById('year');
 const locationSelect = document.getElementById('location');
 const heightMinInput = document.getElementById('height-min');
 const heightMaxInput = document.getElementById('height-max');
@@ -40,18 +48,25 @@ const showLowsCheckbox = document.getElementById('show-lows');
 const neapsOnlyCheckbox = document.getElementById('neaps-only');
 const headerTitle = document.querySelector('.header-title h1');
 const headerSubtitle = document.querySelector('.header-title .subtitle');
+const headerYear = document.getElementById('header-year') || document.querySelector('.header-year');
 
-async function init() {
+async function loadYearManifest(year) {
+    if (LOCATIONS_BY_YEAR[year]) {
+        LOCATIONS = LOCATIONS_BY_YEAR[year];
+        return LOCATIONS;
+    }
+    const manifestUrl = YEAR_MANIFESTS[year] || 'locations.json';
     try {
-        const resp = await fetch('locations.json');
-        LOCATIONS = await resp.json();
+        const resp = await fetch(manifestUrl);
+        LOCATIONS_BY_YEAR[year] = await resp.json();
+        LOCATIONS = LOCATIONS_BY_YEAR[year];
     } catch (e) {
-        console.warn('Could not load locations.json, using fallback dictionary', e);
+        console.warn(`Could not load ${manifestUrl}, using fallback dictionary`, e);
         LOCATIONS = {
             fremantle: {
                 id: 'fremantle',
                 name: 'Fremantle',
-                file: 'tides_fremantle.json',
+                file: year === '2027' ? '2027/tides_fremantle.json' : 'tides_fremantle.json',
                 title: 'FREMANTLE – WESTERN AUSTRALIA',
                 subtitle: "LAT 32° 03' S    LONG 115° 44' E",
                 minHeight: 0.0,
@@ -60,10 +75,43 @@ async function init() {
             }
         };
     }
+    return LOCATIONS;
+}
 
+function populateLocationSelect(preferredSlug) {
+    if (!locationSelect || !LOCATIONS) return;
+    const entries = Object.values(LOCATIONS);
+    locationSelect.innerHTML = '';
+    for (const loc of entries) {
+        const opt = document.createElement('option');
+        opt.value = loc.id;
+        opt.textContent = loc.name;
+        locationSelect.appendChild(opt);
+    }
+
+    if (LOCATIONS[preferredSlug]) {
+        currentLocation = preferredSlug;
+    } else if (preferredSlug === 'geraldton_fbh' && LOCATIONS['geraldton']) {
+        currentLocation = 'geraldton';
+    } else if (LOCATIONS['fremantle']) {
+        currentLocation = 'fremantle';
+    } else if (entries.length > 0) {
+        currentLocation = entries[0].id;
+    }
+    locationSelect.value = currentLocation;
+}
+
+async function init() {
+    if (yearSelect) {
+        currentYear = yearSelect.value || '2027';
+    }
     if (locationSelect) {
         currentLocation = locationSelect.value || 'fremantle';
     }
+
+    await loadYearManifest(currentYear);
+    populateLocationSelect(currentLocation);
+    if (headerYear) headerYear.textContent = currentYear;
 
     setupEventListeners();
     await loadData(currentLocation);
@@ -132,6 +180,8 @@ async function loadData(locationId) {
 
         headerTitle.textContent = tideData.title || loc.title || 'WESTERN AUSTRALIA';
         headerSubtitle.textContent = tideData.subtitle || loc.subtitle || '';
+        if (headerYear) headerYear.textContent = String(tideData.year || currentYear);
+        document.title = `${loc.name || 'Western Australia'} Tides ${tideData.year || currentYear}`;
 
         // Detect neap days for this port's tidal cycle
         neapDaysSet = computeNeapDays(tideData.tides);
@@ -177,6 +227,16 @@ function configureHeightSlider(data, locMeta) {
 }
 
 function setupEventListeners() {
+    if (yearSelect) {
+        yearSelect.addEventListener('change', async (e) => {
+            currentYear = e.target.value;
+            if (headerYear) headerYear.textContent = currentYear;
+            await loadYearManifest(currentYear);
+            populateLocationSelect(currentLocation);
+            await loadData(currentLocation);
+        });
+    }
+
     locationSelect.addEventListener('change', (e) => {
         currentLocation = e.target.value;
         loadData(currentLocation);

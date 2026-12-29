@@ -61,3 +61,7 @@ In respect of that part of the information which is sourced from the Bureau, and
 ## Update (September 2026)
 
 Expanded from Fremantle and Barrack Street to all 40 tide locations across Western Australia using the [Department of Transport 2026 tide tables](https://www.transport.wa.gov.au/marine/charts-warnings-current-conditions/coastal-data-charts/tide-predictions) (`MAR_P_2026_Tide_Predictions_by_Location_WA2.pdf`). The extractor script was updated to handle both BOM and DoT chart layouts, and the height slider now automatically scales to match each port's tidal range.
+
+## Update (December 2026)
+
+Added full **2027** tide predictions across all 41 WA locations (including the newly added Geraldton Fishing Boat Harbour) from `MAR_P_2027_Tide_Predictions_by_Location_WA.pdf`, alongside the existing 2026 tables via a year switcher (defaulting to 2027). Extraction was verified with strict token-count accounting, day-of-week calendar validation, chronological checks, and improved high/low tie-breaking for flat neap tides.
