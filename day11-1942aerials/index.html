@@ -104,6 +104,15 @@
         };
     </script>
 
+    <!-- Link to the updated map -->
+    <dialog id="updated-map" class="updated-map" aria-labelledby="updated-map-title">
+        <h2 id="updated-map-title">There's a newer version</h2>
+        <p>This map has been rebuilt with much sharper imagery, a comparison with the city today, and address search.</p>
+        <a href="https://maps.padmorrison.com/perth-1942/">Open the new map</a>
+        <form method="dialog"><button>Stay on this one</button></form>
+    </dialog>
+    <script>document.getElementById('updated-map').showModal();</script>
+
     <!-- Application Script -->
     <script src="main.js"></script>
 </body>
